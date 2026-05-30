@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#f4f7fc">
+    <title>CARGOEx Light | Биржа грузоперевозок</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f0f4f9;
+            background-image: radial-gradient(circle at 10% 20%, rgba(30, 144, 255, 0.05) 0%, #eef2f8 100%);
+            min-height: 100vh;
+            color: #1a2c3e;
+            overflow-x: hidden;
+        }
+
+        @keyframes floatIn {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes pulseGreen {
+            0% { opacity: 0.6; transform: scale(0.85); box-shadow: 0 0 0px #2ecc71; }
+            100% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 8px #58d68d; }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); background: #ff9800; }
+            100% { transform: scale(1); }
+        }
+
+        .exchange-ticker {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(33, 150, 243, 0.25);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1100;
+            overflow: hidden;
+        }
+
+        .ticker-wrapper {
+            padding: 8px 0;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .ticker-track {
+            display: inline-block;
+            animation: ticker 35s linear infinite;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .ticker-wrapper:hover .ticker-track {
+            animation-play-state: paused;
+        }
+
+        .ticker-track span {
+            color: #1e466e;
+            margin: 0 16px;
+            font-size: 12px;
+            font-weight: 500;
+            background: #eef3fc;
+            padding: 3px 12px;
+            border-radius: 40px;
+        }
+
+        @keyframes ticker {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .container {
+            max-width: 1350px;
+            margin: 80px auto 30px;
+            padding: 0 16px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .glass-header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border-radius: 32px;
+            padding: 18px 20px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(33, 150, 243, 0.3);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        .logo-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, #0a4b6e, #1b7c9e, #2c8bc2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #e6732e, #f09b42);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .market-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #e3f0fd;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #1f6392;
+        }
+
+        .status-dot.online {
+            width: 8px;
+            height: 8px;
+            background: #2ecc71;
+            border-radius: 50%;
+            animation: pulseGreen 1.8s infinite;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .tab-btn {
+            background: #ffffffcc;
+            backdrop-filter: blur(12px);
+            border: 1px solid #cde3f5;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .tab-btn.active {
+            background: #2196f3;
+            border-color: #1976d2;
+            color: white;
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.2);
+        }
+
+        .filters-glass {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .filter-glass {
+            background: #ffffffcc;
+            backdrop-filter: blur(12px);
+            border: 1px solid #cde3f5;
+            padding: 6px 16px;
+            border-radius: 40px;
+            color: #2c4c6e;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .filter-glass.active {
+            background: #2196f3;
+            border-color: #1976d2;
+            color: white;
+        }
+
+        .filter-group {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #2c4c6e;
+        }
+
+        .country-select {
+            background: white;
+            border: 1px solid #cde3f5;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #1a4b78;
+            cursor: pointer;
+            min-width: 140px;
+        }
+
+        .country-select:focus {
+            outline: none;
+            border-color: #2196f3;
+        }
+
+        .reset-filters {
+            background: #eef3fc;
+            border: 1px solid #cde3f5;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #e67e22;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .reset-filters:hover {
+            background: #e67e22;
+            color: white;
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 24px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(33, 150, 243, 0.2);
+        }
+
+        .stat-icon {
+            font-size: 28px;
+        }
+
+        .stat-info {
+            text-align: right;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1a4b78;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: #5c7f9c;
+            font-weight: 500;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 16px;
+            border-left: 4px solid #3498db;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            animation: floatIn 0.4s ease backwards;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(33, 150, 243, 0.12);
+        }
+
+        .card-urgent {
+            border-left-color: #e67e22;
+            background: linear-gradient(145deg, #ffffff, #fffaf5);
+        }
+
+        .card-regular {
+            border-left-color: #2ecc71;
+        }
+
+        .urgent-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #e67e22;
+            padding: 3px 10px;
+            border-radius: 30px;
+            font-size: 9px;
+            font-weight: 900;
+            color: white;
+        }
+
+        .order-type-badge {
+            display: inline-flex;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .type-urgent {
+            background: #fef3e9;
+            color: #c45c0e;
+        }
+
+        .type-single {
+            background: #e9f2fa;
+            color: #1a6ea8;
+        }
+
+        .type-regular {
+            background: #e6f7ec;
+            color: #1f8a4c;
+        }
+
+        .route {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #144d6f;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding-right: 60px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            padding: 5px 0;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .info-label {
+            color: #5e7e9b;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #1f4b6e;
+            font-weight: 700;
+            background: #f2f8ff;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        .clicks-stats {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 6px 12px;
+            background: #f3f9ff;
+            border-radius: 30px;
+            width: fit-content;
+        }
+
+        .eye-icon {
+            font-size: 16px;
+        }
+
+        .click-counter {
+            font-weight: 900;
+            font-size: 18px;
+            color: #196f9e;
+        }
+
+        .clicks-label {
+            color: #5c7e9b;
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        .notes {
+            background: #f9fdfe;
+            padding: 10px;
+            border-radius: 16px;
+            margin-top: 12px;
+            font-size: 11px;
+            color: #2c617e;
+            border-left: 2px solid #6ab0de;
+        }
+
+        .btn-viber-write {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(95deg, #1e88e5, #42a5f5);
+            color: white;
+            border-radius: 40px;
+            font-weight: 800;
+            margin-top: 16px;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .free-truck-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 28px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 24px;
+            animation: slideUp 0.5s ease;
+        }
+
+        .free-truck-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .free-truck-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .free-truck-card h3 {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .free-truck-card p {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+
+        .free-truck-btn {
+            background: white;
+            color: #667eea;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 800;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .free-truck-card:hover .free-truck-btn {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 28px;
+            padding: 24px;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.4s ease;
+        }
+
+        .form-card h2 {
+            margin-bottom: 8px;
+            color: #144d6f;
+            font-size: 1.5rem;
+        }
+
+        .form-card input,
+        .form-card select,
+        .form-card textarea {
+            width: 100%;
+            padding: 12px 16px;
+            margin: 8px 0;
+            border-radius: 24px;
+            border: 1px solid #e2e8f0;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border 0.2s;
+        }
+
+        .form-card input:focus,
+        .form-card select:focus,
+        .form-card textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-card button {
+            background: linear-gradient(95deg, #667eea, #764ba2);
+            color: white;
+            padding: 14px;
+            width: 100%;
+            border-radius: 40px;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 12px;
+            transition: all 0.3s;
+        }
+
+        .form-card button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .benefits {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .benefit-item {
+            background: #f0f4f9;
+            padding: 8px 12px;
+            border-radius: 40px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .loading, .error {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 28px;
+            color: #3a6b92;
+            font-weight: 600;
+        }
+
+        .loader {
+            width: 36px;
+            height: 36px;
+            border: 3px solid #cde5f5;
+            border-top-color: #2196f3;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 16px auto;
+        }
+
+        .referral-badge {
+            position: fixed;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 10px;
+            font-weight: 600;
+            color: #1f6392;
+            z-index: 1050;
+            border: 1px solid #bcd9f0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .flag-icon {
+            font-size: 1.1rem;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Анимация для клика */
+        .click-animation {
+            animation: pulse 0.3s ease;
+        }
+
+        @media (min-width: 640px) {
+            .cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+                gap: 20px;
+            }
+            
+            .container {
+                padding: 0 24px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .stat-value {
+                font-size: 28px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+                gap: 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .route {
+                font-size: 0.95rem;
+                padding-right: 50px;
+            }
+            
+            .info-value {
+                font-size: 10px;
+            }
+            
+            .free-truck-card h3 {
+                font-size: 1.2rem;
+            }
+            
+            .free-truck-icon {
+                font-size: 36px;
+            }
+            
+            .benefit-item {
+                font-size: 9px;
+            }
+            
+            .referral-badge {
+                font-size: 8px;
+                padding: 4px 10px;
+                bottom: 8px;
+                right: 8px;
+            }
+            
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .country-select {
+                width: 100%;
+            }
+        }
+    </style>
+	    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+    <div class="exchange-ticker">
+        <div class="ticker-wrapper">
+            <div class="ticker-track">
+                <span>🚚 РЕЙСОВ: <span id="totalOrders">0</span></span>
+                <span>⚡ СРОЧНЫХ: <span id="urgentCount">0</span></span>
+                <span>👥 ВОДИТЕЛЕЙ ОНЛАЙН: <span id="driversOnline">412</span></span>
+                <span>💰 ЦЕНЫ ОТ ЗАКАЗЧИКОВ</span>
+                <span>✅ БЕЗ КОМИССИИ</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header class="glass-header">
+            <div class="logo-section">
+                <div>
+                    <h1>🚛 CARGO<span class="highlight">EX</span> <span style="font-size: 0.8rem;">биржа рейсов</span></h1>
+                </div>
+                <div class="market-status">
+                    <span class="status-dot online"></span>
+                    ONLINE
+                </div>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="loads">📋 Рейсы</button>
+                <button class="tab-btn" data-tab="free">🚛 Свободная машина</button>
+            </div>
+        </header>
+
+        <!-- Вкладка Рейсы -->
+        <div id="loadsTab" class="tab-content active">
+            <div class="stats-panel">
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="activeCount">0</div>
+                        <div class="stat-label">Активных рейсов</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👁️</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="totalClicks">0</div>
+                        <div class="stat-label">Откликов</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="liveUpdate">25 сек</div>
+                        <div class="stat-label">Обновление</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Фильтры по странам -->
+            <div class="filter-group">
+                <label>📍 Страна отправления:</label>
+                <select id="filterCountryFrom" class="country-select">
+                    <option value="all">🌍 Все страны</option>
+                </select>
+                <label>📍 Страна назначения:</label>
+                <select id="filterCountryTo" class="country-select">
+                    <option value="all">🌍 Все страны</option>
+                </select>
+                <button id="resetCountryFilters" class="reset-filters">✖️ Сбросить</button>
+            </div>
+
+            <div class="filters-glass">
+                <button class="filter-glass active" data-filter="all">🌐 Все</button>
+                <button class="filter-glass" data-filter="urgent">🔥 Срочные</button>
+                <button class="filter-glass" data-filter="single">📦 Разовые</button>
+                <button class="filter-glass" data-filter="regular">🔄 Регулярные</button>
+            </div>
+
+            <div class="filters-glass">
+                <button class="filter-glass active" data-truck="all">🚛 Все</button>
+                <button class="filter-glass" data-truck="тент">🚛 Тент</button>
+                <button class="filter-glass" data-truck="реф">❄️ Рефрижератор</button>
+                <button class="filter-glass" data-truck="изотерм">📦 Изотерм</button>
+            </div>
+
+            <div class="free-truck-card" id="freeTruckPromo">
+                <div class="free-truck-icon">🚛💰</div>
+                <h3>Свободная машина?</h3>
+                <p>Оставьте заявку — мы найдём груз за 1 час! 🎯</p>
+                <div class="free-truck-btn">👉 Оставить заявку 👈</div>
+            </div>
+
+            <div id="cardsContainer" class="cards-grid">
+                <div class="loading"><div class="loader"></div>Загрузка рейсов...</div>
+            </div>
+        </div>
+
+        <!-- Вкладка Свободная машина -->
+        <div id="freeTab" class="tab-content">
+            <div class="form-card">
+                <h2>🚛 Свободная машина</h2>
+                <p style="color: #5e7e9b; margin-bottom: 16px;">Заполните форму — и мы подберем вам груз!</p>
+                
+                <div class="benefits">
+                    <span class="benefit-item">⚡ Быстрый подбор</span>
+                    <span class="benefit-item">💰 Без комиссии</span>
+                    <span class="benefit-item">📞 Прямой контакт</span>
+                    <span class="benefit-item">✅ 100+ заказов</span>
+                </div>
+                
+                <form id="driverForm">
+                    <input type="text" id="driverName" placeholder="📝 Ваше имя" required>
+                    <input type="tel" id="driverPhone" placeholder="📱 Номер телефона (Viber/WhatsApp)" required>
+                    <select id="truckType" required>
+                        <option value="">🚛 Тип машины</option>
+                        <option>тент</option>
+                        <option>реф</option>
+                        <option>изотерм</option>
+                    </select>
+                    <input type="date" id="loadDate" required>
+                    <select id="country" required>
+                        <option value="">🌍 Страна погрузки</option>
+                        <option>🇷🇺 Россия</option>
+                        <option>🇧🇾 Беларусь</option>
+                        <option>🇰🇿 Казахстан</option>
+                        <option>🇺🇦 Украина</option>
+                        <option>🇵🇱 Польша</option>
+                        <option>🇩🇪 Германия</option>
+                        <option>🇨🇿 Чехия</option>
+                        <option>🇸🇰 Словакия</option>
+                        <option>🇭🇺 Венгрия</option>
+                        <option>🇷🇴 Румыния</option>
+                        <option>🇧🇬 Болгария</option>
+                        <option>🇱🇹 Литва</option>
+                        <option>🇱🇻 Латвия</option>
+                        <option>🇪🇪 Эстония</option>
+                        <option>🇲🇩 Молдова</option>
+                        <option>🇬🇪 Грузия</option>
+                        <option>🇦🇲 Армения</option>
+                        <option>🇦🇿 Азербайджан</option>
+                        <option>🇺🇿 Узбекистан</option>
+                        <option>🇹🇯 Таджикистан</option>
+                        <option>🇰🇬 Кыргызстан</option>
+                        <option>🇹🇲 Туркменистан</option>
+                        <option>🇹🇷 Турция</option>
+                        <option>🇨🇳 Китай</option>
+                    </select>
+                    <input type="text" id="city" placeholder="🏙️ Город погрузки" required>
+                    <input type="number" step="0.1" id="capacity" placeholder="⚖️ Грузоподъемность (тонн)" required>
+                    <textarea id="notes" rows="3" placeholder="📝 Дополнительно: кузов, загрузка и т.д."></textarea>
+                    <button type="submit">✉️ Отправить заявку →</button>
+                </form>
+                <div id="formMessage" style="margin-top: 16px; text-align:center; font-size: 13px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="referral-badge" id="referralBadge"></div>
+
+<script>
+    // ========== РЕФЕРАЛЬНАЯ СИСТЕМА ==========
+    const REFERRAL_MAP = {
+        'alex': '37377789402',
+        'masika': '37368585080',
+        'default': '37377789402'
+    };
+    
+    function getViberNumberFromUrl() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const ref = urlParams.get('ref') || urlParams.get('referrer') || urlParams.get('manager');
+        if (ref && REFERRAL_MAP[ref.toLowerCase()]) {
+            return REFERRAL_MAP[ref.toLowerCase()];
+        }
+        return REFERRAL_MAP['default'];
+    }
+    
+    function updateReferralBadge() {
+        const badge = document.getElementById('referralBadge');
+        if (!badge) return;
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const ref = urlParams.get('ref') || urlParams.get('referrer') || urlParams.get('manager');
+        const viberNumber = getViberNumberFromUrl();
+        const formatted = `+${viberNumber.slice(0,3)} ${viberNumber.slice(3,6)} ${viberNumber.slice(6,8)} ${viberNumber.slice(8,10)}`;
+        
+        if (ref && REFERRAL_MAP[ref.toLowerCase()]) {
+            badge.innerHTML = `🎯 Менеджер: ${ref} | 📞 ${formatted}`;
+            badge.style.background = '#ffffffdd';
+            badge.style.fontWeight = '700';
+        } else {
+            badge.innerHTML = `📞 Общий контакт: ${formatted}`;
+        }
+    }
+    
+    // ========== ОСНОВНОЙ КОД ==========
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxG8TiysSMHYuCGg_cPZsRmN66YDkFPhaIVEQjFwGK6i8zT2gYEO1CHmG8XTDl5y_wE/exec';
+    
+    let allOrders = [];
+    let currentFilter = 'all';
+    let currentTruckFilter = 'all';
+    let currentCountryFrom = 'all';
+    let currentCountryTo = 'all';
+    let driversOnlineCurrent = 412;
+    let totalClicksCount = 0;
+    let availableCountries = [];
+
+    // Функция обновления отображения общего количества кликов (ДОБАВЛЕНА ПЕРВОЙ)
+    function updateTotalClicksDisplay() {
+        totalClicksCount = allOrders.reduce((sum, o) => sum + (parseInt(o.clicks) || 0), 0);
+        const totalClicksElement = document.getElementById('totalClicks');
+        if (totalClicksElement) {
+            totalClicksElement.textContent = totalClicksCount;
+        }
+        console.log('Всего кликов:', totalClicksCount);
+    }
+
+    // Функция нормализации типа машины
+    function normalizeTruckType(truckType) {
+        if (!truckType) return 'любая';
+        const t = truckType.toLowerCase().trim();
+        if (t.includes('тент') && (t.includes('реф') || t.includes('рефрижератор'))) return 'тент/реф';
+        if (t.includes('тент')) return 'тент';
+        if (t.includes('реф') || t.includes('рефрижератор')) return 'реф';
+        if (t.includes('изотерм')) return 'изотерм';
+        return t;
+    }
+
+    function matchesTruckFilter(orderTruck, filterValue) {
+        if (filterValue === 'all') return true;
+        const normalizedOrder = normalizeTruckType(orderTruck);
+        const normalizedFilter = filterValue.toLowerCase();
+        if (normalizedOrder === 'тент/реф') {
+            return normalizedFilter === 'тент' || normalizedFilter === 'реф';
+        }
+        return normalizedOrder === normalizedFilter;
+    }
+
+    function formatDate(dateString) {
+        if (!dateString) return '—';
+        try {
+            const date = new Date(dateString);
+            if (isNaN(date.getTime())) return dateString;
+            return date.toLocaleDateString('ru-RU', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        } catch(e) {
+            return dateString;
+        }
+    }
+
+    function getFlag(country) {
+        const flagMap = {
+            'Россия': '🇷🇺', 'Беларусь': '🇧🇾', 'Казахстан': '🇰🇿', 'Украина': '🇺🇦',
+            'Польша': '🇵🇱', 'Германия': '🇩🇪', 'Литва': '🇱🇹', 'Латвия': '🇱🇻', 'Эстония': '🇪🇪',
+            'Чехия': '🇨🇿', 'Словакия': '🇸🇰', 'Венгрия': '🇭🇺', 'Румыния': '🇷🇴', 'Болгария': '🇧🇬',
+            'Молдова': '🇲🇩', 'Грузия': '🇬🇪', 'Армения': '🇦🇲', 'Азербайджан': '🇦🇿',
+            'Узбекистан': '🇺🇿', 'Таджикистан': '🇹🇯', 'Кыргызстан': '🇰🇬', 'Туркменистан': '🇹🇲',
+            'Турция': '🇹🇷', 'Китай': '🇨🇳'
+        };
+        return flagMap[country] || '🌍';
+    }
+
+    function updateCountryFilters() {
+        const countries = new Set();
+        allOrders.forEach(order => {
+            if (order.countryFrom) countries.add(order.countryFrom);
+            if (order.countryTo) countries.add(order.countryTo);
+        });
+        availableCountries = Array.from(countries).sort();
+        
+        const countryFromSelect = document.getElementById('filterCountryFrom');
+        const countryToSelect = document.getElementById('filterCountryTo');
+        
+        if (countryFromSelect) {
+            const currentValue = countryFromSelect.value;
+            countryFromSelect.innerHTML = '<option value="all">🌍 Все страны</option>';
+            availableCountries.forEach(country => {
+                countryFromSelect.innerHTML += `<option value="${country}">${getFlag(country)} ${country}</option>`;
+            });
+            if (currentValue !== 'all' && availableCountries.includes(currentValue)) {
+                countryFromSelect.value = currentValue;
+            } else {
+                countryFromSelect.value = 'all';
+                currentCountryFrom = 'all';
+            }
+        }
+        
+        if (countryToSelect) {
+            const currentValue = countryToSelect.value;
+            countryToSelect.innerHTML = '<option value="all">🌍 Все страны</option>';
+            availableCountries.forEach(country => {
+                countryToSelect.innerHTML += `<option value="${country}">${getFlag(country)} ${country}</option>`;
+            });
+            if (currentValue !== 'all' && availableCountries.includes(currentValue)) {
+                countryToSelect.value = currentValue;
+            } else {
+                countryToSelect.value = 'all';
+                currentCountryTo = 'all';
+            }
+        }
+    }
+
+    function updateLocalClickCount(orderId) {
+        const order = allOrders.find(o => String(o.id) === String(orderId));
+        if (order) {
+            order.clicks = (parseInt(order.clicks) || 0) + 1;
+        }
+        
+        const counterSpan = document.querySelector(`.click-counter[data-click-id="${orderId}"]`);
+        if (counterSpan) {
+            const newValue = (parseInt(counterSpan.textContent) || 0) + 1;
+            counterSpan.textContent = newValue;
+            counterSpan.classList.add('click-animation');
+            setTimeout(() => counterSpan.classList.remove('click-animation'), 300);
+        }
+        
+        updateTotalClicksDisplay();
+    }
+
+    async function trackClick(orderId) {
+        try {
+            console.log('Отправка клика для рейса:', orderId);
+            
+            // Используем GET-запрос для обхода CORS
+            const url = `${API_URL}?action=click&orderId=${orderId}&t=${Date.now()}`;
+            const response = await fetch(url);
+            const result = await response.json();
+            console.log('Ответ сервера:', result);
+            
+            if (result.success) {
+                updateLocalClickCount(orderId);
+            } else {
+                updateLocalClickCount(orderId);
+            }
+        } catch(e) {
+            console.error('click track error:', e);
+            updateLocalClickCount(orderId);
+        }
+    }
+
+    function attachViberEvents() {
+        document.querySelectorAll('.btn-viber-write').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                const orderId = btn.dataset.orderId;
+                const phone = btn.dataset.viber;
+                const cleanPhone = phone.replace(/\D/g, '');
+                
+                if (orderId) await trackClick(orderId);
+                
+                window.location.href = `viber://chat?number=${cleanPhone}`;
+                setTimeout(() => {
+                    if (!document.hidden) {
+                        alert(`Не удалось открыть Viber. Напишите на номер +${cleanPhone}`);
+                    }
+                }, 1500);
+            });
+        });
+    }
+
+    function renderCards() {
+        let filtered = allOrders;
+        
+        if (currentFilter !== 'all') {
+            filtered = filtered.filter(order => order.type === currentFilter);
+        }
+        
+        if (currentTruckFilter !== 'all') {
+            filtered = filtered.filter(order => matchesTruckFilter(order.truckType, currentTruckFilter));
+        }
+        
+        if (currentCountryFrom !== 'all') {
+            filtered = filtered.filter(order => order.countryFrom === currentCountryFrom);
+        }
+        
+        if (currentCountryTo !== 'all') {
+            filtered = filtered.filter(order => order.countryTo === currentCountryTo);
+        }
+        
+        const container = document.getElementById('cardsContainer');
+        const viberNumber = getViberNumberFromUrl();
+        
+        if (!filtered.length) {
+            container.innerHTML = '<div class="loading">📭 Нет рейсов под выбранные фильтры</div>';
+            return;
+        }
+        
+        container.innerHTML = filtered.map((order, idx) => {
+            const cardType = order.type === 'urgent' ? 'urgent' : (order.type === 'regular' ? 'regular' : 'single');
+            const urgentHtml = order.type === 'urgent' ? '<div class="urgent-badge">⚠️ СРОЧНО</div>' : '';
+            const formattedDate = formatDate(order.dateLoad);
+            const displayTruckType = normalizeTruckType(order.truckType);
+            const clicks = parseInt(order.clicks) || 0;
+            
+            let truckTypeIcon = '🚛';
+            if (displayTruckType === 'реф') truckTypeIcon = '❄️';
+            if (displayTruckType === 'изотерм') truckTypeIcon = '📦';
+            
+            return `
+                <div class="card card-${cardType}" style="animation-delay: ${idx * 0.04}s">
+                    ${urgentHtml}
+                    <div class="order-type-badge type-${cardType}">
+                        ${order.type === 'urgent' ? '🔥 СРОЧНЫЙ' : (order.type === 'regular' ? '🔄 РЕГУЛЯРНЫЙ' : '📦 РАЗОВЫЙ')}
+                    </div>
+                    <div class="route">
+                        <span class="flag-icon">${getFlag(order.countryFrom)}</span> ${order.cityFrom || '?'} → 
+                        <span class="flag-icon">${getFlag(order.countryTo)}</span> ${order.cityTo || '?'}
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">📅 Погрузка:</span>
+                        <span class="info-value">${formattedDate}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">⚖️ Тоннаж:</span>
+                        <span class="info-value">${order.tonnage || '—'} т</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">📦 Груз:</span>
+                        <span class="info-value">${order.cargoType || '—'}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">🚛 Машина:</span>
+                        <span class="info-value">${truckTypeIcon} ${displayTruckType === 'тент/реф' ? 'Тент/Реф' : (displayTruckType.charAt(0).toUpperCase() + displayTruckType.slice(1))}</span>
+                    </div>
+                    <div class="clicks-stats">
+                        <span class="eye-icon">👁️‍🗨️</span>
+                        <span class="click-counter" data-click-id="${order.id}">${clicks}</span>
+                        <span class="clicks-label">водителей просмотрело</span>
+                    </div>
+                    <div class="notes">📌 ${order.notes || 'Без условий'}</div>
+                    <button class="btn-viber-write" data-viber="${viberNumber}" data-order-id="${order.id}">
+                        💬 Связаться в Viber
+                    </button>
+                </div>
+            `;
+        }).join('');
+        
+        attachViberEvents();
+    }
+
+    function updateStats() {
+        const active = allOrders.length;
+        document.getElementById('activeCount').textContent = active;
+        document.getElementById('totalOrders').textContent = active;
+        const urgent = allOrders.filter(o => o.type === 'urgent').length;
+        document.getElementById('urgentCount').textContent = urgent;
+    }
+
+    async function loadOrders() {
+        const container = document.getElementById('cardsContainer');
+        if (!allOrders.length) {
+            container.innerHTML = '<div class="loading"><div class="loader"></div>Загрузка рейсов...</div>';
+        }
+        
+        try {
+            const response = await fetch(API_URL);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const orders = await response.json();
+            
+            if (orders.error) throw new Error(orders.error);
+            
+            allOrders = orders;
+            updateCountryFilters();
+            updateTotalClicksDisplay();
+            renderCards();
+            updateStats();
+        } catch (error) {
+            console.error('Ошибка загрузки:', error);
+            if (!allOrders.length) {
+                container.innerHTML = `<div class="error">⚠️ Ошибка соединения. Обновите страницу</div>`;
+            }
+        }
+    }
+
+    // Инициализация событий
+    const driverForm = document.getElementById('driverForm');
+    if (driverForm) {
+        driverForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = {
+                name: document.getElementById('driverName').value,
+                phone: document.getElementById('driverPhone').value,
+                truckType: document.getElementById('truckType').value,
+                loadDate: document.getElementById('loadDate').value,
+                country: document.getElementById('country').value,
+                city: document.getElementById('city').value,
+                capacity: document.getElementById('capacity').value,
+                notes: document.getElementById('notes').value,
+                referrer: new URLSearchParams(window.location.search).get('ref') || 'direct'
+            };
+            
+            const msgDiv = document.getElementById('formMessage');
+            msgDiv.innerHTML = '⏳ Отправка...';
+            msgDiv.style.color = '#667eea';
+            
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                msgDiv.innerHTML = '✅ Заявка отправлена! Менеджер свяжется с вами.';
+                msgDiv.style.color = '#27ae60';
+                driverForm.reset();
+                setTimeout(() => msgDiv.innerHTML = '', 4000);
+            } catch (err) {
+                msgDiv.innerHTML = '❌ Ошибка. Попробуйте позже.';
+                msgDiv.style.color = '#e67e22';
+            }
+        });
+    }
+
+    const promoBlock = document.getElementById('freeTruckPromo');
+    if (promoBlock) {
+        promoBlock.addEventListener('click', () => {
+            document.querySelector('.tab-btn[data-tab="free"]').click();
+        });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(btn.dataset.tab + 'Tab').classList.add('active');
+        });
+    });
+
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.dataset.filter;
+            renderCards();
+        });
+    });
+
+    document.querySelectorAll('[data-truck]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('[data-truck]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentTruckFilter = btn.dataset.truck;
+            renderCards();
+        });
+    });
+
+    const countryFromSelect = document.getElementById('filterCountryFrom');
+    const countryToSelect = document.getElementById('filterCountryTo');
+    const resetBtn = document.getElementById('resetCountryFilters');
+    
+    if (countryFromSelect) {
+        countryFromSelect.addEventListener('change', (e) => {
+            currentCountryFrom = e.target.value;
+            renderCards();
+        });
+    }
+    
+    if (countryToSelect) {
+        countryToSelect.addEventListener('change', (e) => {
+            currentCountryTo = e.target.value;
+            renderCards();
+        });
+    }
+    
+    if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+            if (countryFromSelect) {
+                countryFromSelect.value = 'all';
+                currentCountryFrom = 'all';
+            }
+            if (countryToSelect) {
+                countryToSelect.value = 'all';
+                currentCountryTo = 'all';
+            }
+            renderCards();
+        });
+    }
+
+    function initDriversOnline() {
+        const driversSpan = document.getElementById('driversOnline');
+        setInterval(() => {
+            driversOnlineCurrent += Math.floor(Math.random() * 11) - 5;
+            if (driversOnlineCurrent < 360) driversOnlineCurrent = 360;
+            if (driversOnlineCurrent > 580) driversOnlineCurrent = 580;
+            driversSpan.textContent = Math.round(driversOnlineCurrent);
+        }, 7000);
+    }
+
+    // Запуск
+    updateReferralBadge();
+    initDriversOnline();
+    loadOrders();
+    setInterval(loadOrders, 25000);
+</script>
+</body>
+</html>
